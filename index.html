@@ -1488,32 +1488,33 @@ textarea{width:100%;min-height:90px;border:1.5px solid var(--m);border-radius:12
       c.appendChild(msgBtn('Atur saldo awal', '', function () { openFinForm('saldo'); })); b.appendChild(c); return;
     }
     var k = el('div', 'kpis');
-    [['Total saldo', rp(d.saldo.total), 'per ' + fmtTgl(d.saldo.per || d.today)], ['Saldo tunai', rp(d.saldo.tunai), ''], ['Saldo QRIS', rp(d.saldo.qris), ''], ['Pengeluaran bulan ini', rp(d.bulan ? d.bulan.pengeluaran : 0), d.bulan ? 'Prive ' + rp(d.bulan.prive) : '']].forEach(function (x) {
+    [['Total saldo', rp(d.saldo.total), 'per ' + fmtTgl(d.saldo.per || d.today)], ['Saldo tunai', rp(d.saldo.tunai), ''], ['Saldo QRIS', rp(d.saldo.qris), ''], ['Pengeluaran bulan ini', rp(d.bulan ? d.bulan.pengeluaran : 0), d.bulan ? 'Setor ' + rp(d.bulan.setor || 0) + ' · Prive ' + rp(d.bulan.prive) : '']].forEach(function (x) {
       var c2 = el('div', 'kpi'); c2.appendChild(el('span', 'm', x[0])); c2.appendChild(el('b', '', x[1])); c2.appendChild(el('span', 'm', x[2] || '\u00a0')); k.appendChild(c2); });
     b.appendChild(k);
 
     var a = el('div', 'facts');
-    [['+ Pengeluaran', '', 'pengeluaran'], ['+ Pemasukan lain', 's', 'pemasukan'], ['Tarik prive', 's', 'prive']].forEach(function (x) { var bt = el('button', 'btn ' + x[1], x[0]); bt.type = 'button'; bt.onclick = function () { openFinForm(x[2]); }; a.appendChild(bt); });
+    [['+ Pengeluaran', '', 'pengeluaran'], ['+ Pemasukan lain', 's', 'pemasukan'], ['Setor tunai', 's', 'setor'], ['Tarik prive', 's', 'prive']].forEach(function (x) { var bt = el('button', 'btn ' + x[1], x[0]); bt.type = 'button'; bt.onclick = function () { openFinForm(x[2]); }; a.appendChild(bt); });
     if (d.role === 'owner') { var bs = el('button', 'btn s', 'Ubah saldo awal'); bs.type = 'button'; bs.onclick = function () { openFinForm('saldo'); }; a.appendChild(bs); }
     b.appendChild(a);
     var g = dcard('Buku kas', 'Rp'), w = el('div', 'fwrap'), t = el('table', 'fin'), hr = el('tr');
-    ['Tanggal', 'Saldo awal', 'Tunai', 'QRIS', 'Pemasukan lain', 'Pengeluaran', 'Prive', 'Saldo akhir'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'n' : '', h)); }); t.appendChild(hr);
+    ['Tanggal', 'Saldo awal', 'Tunai', 'QRIS', 'Pemasukan lain', 'Pengeluaran', 'Setor', 'Prive', 'Saldo akhir'].forEach(function (h, i) { hr.appendChild(el('th', i ? 'n' : '', h)); }); t.appendChild(hr);
     d.rows.forEach(function (r) {
-      var tr = el('tr'); [fmtTgl(r.tgl), nf(r.awal), nf(r.st), nf(r.sq), nf(r.inc), nf(r.exp), nf(r.prv)].forEach(function (v, i) { tr.appendChild(el('td', i ? 'n' : '', v)); });
+      var tr = el('tr'); [fmtTgl(r.tgl), nf(r.awal), nf(r.st), nf(r.sq), nf(r.inc), nf(r.exp), nf(r.sr), nf(r.prv)].forEach(function (v, i) { tr.appendChild(el('td', i ? 'n' : '', v)); });
       var e = el('td', 'n'); e.appendChild(el('b', '', nf(r.akhir) === '–' ? '0' : nf(r.akhir))); tr.appendChild(e); t.appendChild(tr);
     });
     if (!d.rows.length) t.appendChild(el('tr')).appendChild(el('td', '', 'Belum ada data bulan ini.'));
-    w.appendChild(t); g.appendChild(w); g.appendChild(el('p', 'm', 'Penjualan = pembayaran Tunai dan QRIS dari transaksi lunas. Saldo akhir = saldo awal + penjualan + pemasukan lain - pengeluaran - prive. Awal pembukuan ' + fmtTgl(d.setup.tgl) + ': tunai ' + rp(d.setup.tunai) + ', QRIS ' + rp(d.setup.qris) + '.'));
+    w.appendChild(t); g.appendChild(w); g.appendChild(el('p', 'm', 'Penjualan = pembayaran Tunai dan QRIS dari transaksi lunas. Saldo akhir = saldo awal + penjualan + pemasukan lain - pengeluaran - setor tunai - prive. Awal pembukuan ' + fmtTgl(d.setup.tgl) + ': tunai ' + rp(d.setup.tunai) + ', QRIS ' + rp(d.setup.qris) + '.'));
     b.appendChild(g);
     var rc = dcard('Rincian per kategori', 'gabungan semua outlet'); rc.style.marginTop = '14px';
     var cols = el('div'); cols.style.cssText = 'display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px';
-    var lst = function (judul, arr, tanda, extra) {
+    var lst = function (judul, arr, tanda, extra, setor) {
       var w = el('div'); w.appendChild(el('div', 'lb', judul));
       arr.forEach(function (x) { var r = el('div', 'lrrow'); r.appendChild(el('span', '', x.nama)); r.appendChild(el('b', '', tanda + rp(x.total))); w.appendChild(r); });
+      if (setor) { var rs = el('div', 'lrrow'); rs.appendChild(el('span', '', 'Setor tunai ke Owner')); rs.appendChild(el('b', '', '-' + rp(setor))); w.appendChild(rs); }
       if (extra) { var r2 = el('div', 'lrrow'); r2.appendChild(el('span', '', 'Prive')); r2.appendChild(el('b', '', '-' + rp(extra))); w.appendChild(r2); }
-      if (!arr.length && !extra) w.appendChild(el('p', 'm', 'Belum ada.')); return w;
+      if (!arr.length && !extra && !setor) w.appendChild(el('p', 'm', 'Belum ada.')); return w;
     };
-    cols.appendChild(lst('Pemasukan', d.rincian.pemasukan, '+', 0)); cols.appendChild(lst('Pengeluaran', d.rincian.pengeluaran, '-', d.rincian.prive));
+    cols.appendChild(lst('Pemasukan', d.rincian.pemasukan, '+', 0, 0)); cols.appendChild(lst('Pengeluaran & Setoran', d.rincian.pengeluaran, '-', d.rincian.prive, d.rincian.setor));
     rc.appendChild(cols); b.appendChild(rc);
     var kats = []; d.entries.forEach(function (x) { if (kats.indexOf(x.kategori) < 0) kats.push(x.kategori); });
     var e2 = dcard('Catatan transaksi bulan ini', d.entries.length + ' catatan'); e2.style.marginTop = '14px';
@@ -1522,13 +1523,13 @@ textarea{width:100%;min-height:90px;border:1.5px solid var(--m);border-radius:12
     if (!d.entries.length) e2.appendChild(el('p', 'm', 'Belum ada catatan.'));
     d.entries.filter(function (x) { return !F.cat || F.cat === 'all' || x.kategori === F.cat; }).forEach(function (x) {
       var r = el('div', 'srow'), l = el('div'); l.appendChild(el('b', '', x.kategori || x.jenis)); l.appendChild(el('div', 'm', fmtTgl(x.tgl) + ' · ' + x.sumber + (x.catatan ? ' · ' + x.catatan : '') + (x.oleh ? ' · ' + x.oleh : '')));
-      r.appendChild(l); var tg = el('div', 'inl'); tg.appendChild(el('span', 'tag ' + (x.jenis === 'pemasukan' ? '' : 'l'), x.jenis === 'pemasukan' ? 'Pemasukan' : x.jenis === 'prive' ? 'Prive' : 'Pengeluaran')); tg.appendChild(el('b', '', (x.jenis === 'pemasukan' ? '+' : '-') + rp(x.nominal))); r.appendChild(tg); e2.appendChild(r);
+      r.appendChild(l); var tg = el('div', 'inl'); tg.appendChild(el('span', 'tag ' + (x.jenis === 'pemasukan' ? '' : 'l'), x.jenis === 'pemasukan' ? 'Pemasukan' : x.jenis === 'prive' ? 'Prive' : x.jenis === 'setor' ? 'Setor Tunai' : 'Pengeluaran')); tg.appendChild(el('b', '', (x.jenis === 'pemasukan' ? '+' : '-') + rp(x.nominal))); r.appendChild(tg); e2.appendChild(r);
     });
     b.appendChild(e2);
   }
   function openFinForm(kind) {
     F.form = { kind: kind, sumber: 'Tunai' }; var b = $('fnBody'); b.textContent = '';
-    b.appendChild(el('h1', '', { pengeluaran: 'Catat pengeluaran', pemasukan: 'Catat pemasukan lain', prive: 'Tarik prive', saldo: 'Saldo awal pembukuan' }[kind]));
+    b.appendChild(el('h1', '', { pengeluaran: 'Catat pengeluaran', pemasukan: 'Catat pemasukan lain', setor: 'Setor tunai ke Owner', prive: 'Tarik prive', saldo: 'Saldo awal pembukuan' }[kind]));
     var field = function (label, node) { var w = el('div', 'field'); w.appendChild(el('label', '', label)); w.appendChild(node); b.appendChild(w); return node; };
     var mk = function (id, type, ph) { var i = document.createElement('input'); i.id = id; if (type) i.type = type; if (ph) i.placeholder = ph; if (type === 'text' || !type) i.setAttribute('inputmode', 'numeric'); return i; };
     var tg = mk('fnTgl', 'date'); tg.value = kind === 'saldo' ? (F.d.setup ? F.d.setup.tgl : F.d.month + '-01') : todayStr(); field('Tanggal', tg);
@@ -1542,16 +1543,19 @@ textarea{width:100%;min-height:90px;border:1.5px solid var(--m);border-radius:12
     if (kind === 'saldo') { field('Saldo tunai (Rp)', mk('fnTunai', 'text', '0')); field('Saldo QRIS (Rp)', mk('fnQris', 'text', '0')); }
     else {
       field('Nominal (Rp)', mk('fnNom', 'text', '0'));
-      var sg = el('div', 'seg'); ['Tunai', 'QRIS'].forEach(function (m) { var x = el('button', m === 'Tunai' ? 'on' : '', m); x.type = 'button'; x.onclick = function () { F.form.sumber = m; Array.prototype.forEach.call(sg.children, function (y) { y.classList.toggle('on', y === x); }); }; sg.appendChild(x); }); field('Dari dompet', sg);
-      field('Catatan', mk('fnCat', 'text', 'Opsional')).removeAttribute('inputmode');
+      if (kind !== 'setor') {
+        var sg = el('div', 'seg'); ['Tunai', 'QRIS'].forEach(function (m) { var x = el('button', m === 'Tunai' ? 'on' : '', m); x.type = 'button'; x.onclick = function () { F.form.sumber = m; Array.prototype.forEach.call(sg.children, function (y) { y.classList.toggle('on', y === x); }); }; sg.appendChild(x); }); field('Dari dompet', sg);
+      }
+      field('Catatan', mk('fnCat', 'text', kind === 'setor' ? 'Contoh: Setor kas harian ke Owner' : 'Opsional')).removeAttribute('inputmode');
     }
-    if (kind === 'prive' || kind === 'saldo') { var pw = mk('fnPw', 'password', 'Kata sandi Anda'); pw.setAttribute('autocomplete', 'current-password'); field('Konfirmasi kata sandi', pw); }
+    if (kind === 'prive' || kind === 'saldo' || kind === 'setor') { var pw = mk('fnPw', 'password', 'Kata sandi Anda'); pw.setAttribute('autocomplete', 'current-password'); field('Konfirmasi kata sandi', pw); }
     $('fnErr').textContent = ''; $('fnOv').classList.remove('hide');
   }
   $('fnCancel').onclick = function () { $('fnOv').classList.add('hide'); };
   $('fnOk').onclick = function () {
     var f = F.form, btn = this, tgl = $('fnTgl').value, pr; $('fnErr').textContent = ''; busy(btn, true);
     if (f.kind === 'saldo') pr = call('api_reauth', S.token, $('fnPw').value, 'saldo').then(function () { return call('api_setSaldoAwal', S.token, { tanggal: tgl, tunai: num($('fnTunai').value), qris: num($('fnQris').value) }); });
+    else if (f.kind === 'setor') pr = call('api_reauth', S.token, $('fnPw').value, 'setor').then(function () { return call('api_saveSetorTunai', S.token, { tanggal: tgl, nominal: num($('fnNom').value), catatan: $('fnCat').value, outlet_id: S.user.outlets[0] && S.user.outlets[0].outlet_id }); });
     else if (f.kind === 'prive') pr = call('api_reauth', S.token, $('fnPw').value, 'prive').then(function () { return call('api_savePrive', S.token, { tanggal: tgl, nominal: num($('fnNom').value), sumber: f.sumber, catatan: $('fnCat').value }); });
     else pr = call('api_saveFinance', S.token, { jenis: f.kind, tanggal: tgl, finance_category_id: $('fnKat').value, nominal: num($('fnNom').value), sumber: f.sumber, catatan: $('fnCat').value, outlet_id: S.user.outlets[0] && S.user.outlets[0].outlet_id });
     pr.then(function () { $('fnOv').classList.add('hide'); loadFin(); }).catch(function (e) { $('fnErr').textContent = msg(e); }).then(function () { busy(btn, false); });
